@@ -29,6 +29,8 @@ import {
 } from '../../common/decorators/auth.decorators';
 import { SellerTenantGuard } from '../../common/guards/auth.guards';
 import { AwsSdkR2Adapter, R2_ADAPTER } from './r2.adapter';
+import { LocalDiskR2Adapter } from './local-disk-r2.adapter';
+import { LocalMediaController } from './local-media.controller';
 import { StorageService } from './storage.service';
 
 class AddBucketDto {
@@ -278,12 +280,15 @@ export class StorageController {
 }
 
 @Module({
-  controllers: [StorageController],
+  controllers: [StorageController, LocalMediaController],
   providers: [
     StorageService,
     {
       provide: R2_ADAPTER,
-      useClass: AwsSdkR2Adapter,
+      useFactory: () =>
+        process.env.R2_STORAGE_DRIVER === 'local'
+          ? new LocalDiskR2Adapter()
+          : new AwsSdkR2Adapter(),
     },
   ],
   exports: [StorageService, R2_ADAPTER],

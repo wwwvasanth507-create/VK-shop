@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'package:socket_io_client/socket_io_client.dart' as io;
 import '../config/app_config.dart';
 
 class RealtimeService {
   io.Socket? _socket;
+  Timer? _heartbeatTimer;
 
   void connect({
     String? accessToken,
@@ -21,6 +23,10 @@ class RealtimeService {
         onEvent(Map<String, dynamic>.from(data));
       }
     });
+
+    _heartbeatTimer = Timer.periodic(const Duration(seconds: 25), (_) {
+      sendHeartbeat();
+    });
   }
 
   void sendHeartbeat() {
@@ -28,6 +34,8 @@ class RealtimeService {
   }
 
   void disconnect() {
+    _heartbeatTimer?.cancel();
+    _heartbeatTimer = null;
     _socket?.dispose();
     _socket = null;
   }

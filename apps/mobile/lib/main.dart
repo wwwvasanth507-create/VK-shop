@@ -3,6 +3,7 @@ import 'l10n/app_strings.dart';
 import 'screens/account_screen.dart';
 import 'screens/cart_screen.dart';
 import 'screens/home_screen.dart';
+import 'screens/notifications_wishlist_screens.dart';
 import 'screens/orders_screen.dart';
 import 'screens/seller_screen.dart';
 import 'state/app_state.dart';
@@ -77,6 +78,19 @@ class _VkShellState extends State<VkShell> {
           ],
         ),
         actions: [
+          if (s.user != null)
+            IconButton(
+              icon: Badge(
+                isLabelVisible: s.unreadNotificationCount > 0,
+                label: Text('${s.unreadNotificationCount}'),
+                child: const Icon(Icons.notifications_outlined),
+              ),
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => NotificationsScreen(state: s)),
+                );
+              },
+            ),
           TextButton(
             onPressed: s.toggleLocale,
             child: Text(s.locale == 'en' ? 'தமிழ்' : 'EN'),
@@ -92,12 +106,20 @@ class _VkShellState extends State<VkShell> {
         selectedIndex: _tab,
         onDestinationSelected: (i) {
           setState(() => _tab = i);
+          if (i == 1) s.loadCart();
           if (i == 2) s.loadOrders();
           if (i == 3) s.loadSellerData();
         },
         destinations: [
           NavigationDestination(icon: const Icon(Icons.storefront_outlined), label: AppStrings.tr(s.locale, 'home')),
-          NavigationDestination(icon: const Icon(Icons.shopping_cart_outlined), label: AppStrings.tr(s.locale, 'cart')),
+          NavigationDestination(
+            icon: Badge(
+              isLabelVisible: s.cartCount > 0,
+              label: Text('${s.cartCount}'),
+              child: const Icon(Icons.shopping_cart_outlined),
+            ),
+            label: AppStrings.tr(s.locale, 'cart'),
+          ),
           NavigationDestination(icon: const Icon(Icons.local_shipping_outlined), label: AppStrings.tr(s.locale, 'orders')),
           NavigationDestination(icon: const Icon(Icons.dashboard_outlined), label: AppStrings.tr(s.locale, 'seller')),
           NavigationDestination(icon: const Icon(Icons.person_outline), label: AppStrings.tr(s.locale, 'account')),

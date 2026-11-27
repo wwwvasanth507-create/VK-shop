@@ -33,6 +33,17 @@ class ApiClient {
     return token;
   }
 
+  Future<bool> checkHealth() async {
+    try {
+      final res = await http
+          .get(Uri.parse('${AppConfig.apiBaseUrl}/health'))
+          .timeout(const Duration(seconds: 4));
+      return res.statusCode == 200;
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<dynamic> request(
     String path, {
     String method = 'GET',
@@ -50,14 +61,19 @@ class ApiClient {
     };
 
     late http.Response res;
+    const timeout = Duration(seconds: 10);
     if (method == 'POST') {
-      res = await http.post(uri, headers: headers, body: body != null ? jsonEncode(body) : null);
+      res = await http
+          .post(uri, headers: headers, body: body != null ? jsonEncode(body) : null)
+          .timeout(timeout);
     } else if (method == 'PATCH') {
-      res = await http.patch(uri, headers: headers, body: body != null ? jsonEncode(body) : null);
+      res = await http
+          .patch(uri, headers: headers, body: body != null ? jsonEncode(body) : null)
+          .timeout(timeout);
     } else if (method == 'DELETE') {
-      res = await http.delete(uri, headers: headers);
+      res = await http.delete(uri, headers: headers).timeout(timeout);
     } else {
-      res = await http.get(uri, headers: headers);
+      res = await http.get(uri, headers: headers).timeout(timeout);
     }
 
     if (res.statusCode == 401 && retryOn401) {
@@ -72,7 +88,8 @@ class ApiClient {
       try {
         final decoded = jsonDecode(res.body);
         if (decoded is Map && decoded['message'] != null) {
-          msg = decoded['message'].toString();
+          final rawMsg = decoded['message'];
+          msg = rawMsg is List ? rawMsg.join(', ') : rawMsg.toString();
         }
       } catch (_) {}
       throw Exception(msg);
@@ -86,11 +103,13 @@ class ApiClient {
     final refreshToken = await _secure.read(key: _refreshKey);
     if (refreshToken == null) return false;
     try {
-      final res = await http.post(
-        Uri.parse('${AppConfig.apiBaseUrl}/auth/refresh'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({'refreshToken': refreshToken}),
-      );
+      final res = await http
+          .post(
+            Uri.parse('${AppConfig.apiBaseUrl}/auth/refresh'),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({'refreshToken': refreshToken}),
+          )
+          .timeout(const Duration(seconds: 8));
       if (res.statusCode == 200 || res.statusCode == 201) {
         final data = jsonDecode(res.body) as Map<String, dynamic>;
         await saveTokens(data['accessToken'] as String, data['refreshToken'] as String);
@@ -101,17 +120,17 @@ class ApiClient {
     return false;
   }
 
-  Future<Map<String, dynamic>> uploadSellerImage(File file) async {
+  Future<Map<String, dynamic>> uploadSellerImage(File file, {String category = 'products'}) async {
     final token = await getAccessToken();
     final uri = Uri.parse('${AppConfig.apiBaseUrl}/storage/seller/uploads/direct');
     final req = http.MultipartRequest('POST', uri);
     if (token != null) req.headers['Authorization'] = 'Bearer $token';
-    req.fields['category'] = 'products';
-    req.fields['visibility'] = 'PUBLIC';
+    req.fields['category'] = category;
+    req.fields['visibility'] = category == 'documents' ? 'PRIVATE' : 'PUBLIC';
     req.fields['idempotencyKey'] = 'mob-${DateTime.now().microsecondsSinceEpoch}';
     req.files.add(await http.MultipartFile.fromPath('file', file.path));
 
-    final streamed = await req.send();
+    final streamed = await req.send().timeout(const Duration(seconds: 30));
     final body = await streamed.stream.bytesToString();
     if (streamed.statusCode < 200 || streamed.statusCode >= 300) {
       throw Exception('Upload failed: $body');

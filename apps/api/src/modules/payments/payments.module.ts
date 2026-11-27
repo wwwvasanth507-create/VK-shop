@@ -360,6 +360,44 @@ export class PaymentsService {
       },
     });
   }
+
+  /**
+   * Local laptop testing payment confirmation (strictly blocked in production).
+   */
+  async confirmLocalLaptopOrderPayment(
+    userId: string,
+    orderId: string,
+    method: PaymentMethod,
+    idempotencyKey: string,
+  ) {
+    if (process.env.APP_ENV === 'production' || process.env.NODE_ENV === 'production') {
+      throw new ServiceUnavailableException('Local test payment endpoint is disabled in production');
+    }
+    const existing = await this.prisma.payment.findUnique({ where: { idempotencyKey } });
+    if (existing) return existing;
+
+    const order = await this.prisma.order.findFirst({
+      where: { id: orderId, customerId: userId },
+    });
+    if (!order) throw new NotFoundException('Order not found');
+
+    const payment = await this.prisma.payment.create({
+      data: {
+        orderId: order.id,
+        provider: 'local-laptop-cod-upi',
+        method,
+        idempotencyKey,
+        amountPaise: order.totalPaise,
+        currency: 'INR',
+        status: PaymentStatus.INITIATED,
+      },
+    });
+
+    return this.markCaptured(payment.id, `local_pay_${Date.now()}`, 'LOCAL_LAPTOP_CONFIRMED', {
+      mode: 'local-laptop',
+      method,
+    });
+  }
 }
 
 @ApiTags('Payments')
@@ -393,6 +431,17 @@ export class PaymentsController {
   @Get('my')
   history(@CurrentUser() user: AuthenticatedPrincipal) {
     return this.paymentsService.getMyPaymentHistory(user.userId);
+  }
+
+  @ApiBearerAuth()
+  @Post('local-confirm')
+  localConfirm(@CurrentUser() user: AuthenticatedPrincipal, @Body() dto: InitiatePaymentDto) {
+    return this.paymentsService.confirmLocalLaptopOrderPayment(
+      user.userId,
+      dto.orderId,
+      dto.method,
+      dto.idempotencyKey,
+    );
   }
 
   @ApiBearerAuth()

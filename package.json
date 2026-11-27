@@ -21,6 +21,7 @@
     "dev:api": "npm run dev --workspace=apps/api",
     "dev:web": "npm run dev --workspace=apps/web",
     "dev:admin": "npm run dev --workspace=apps/admin",
+    "start:laptop": "node apps/api/scripts/start-local-laptop.cjs",
     "lint": "npm run lint --workspace=apps/api && npm run lint --workspace=apps/web && npm run lint --workspace=apps/admin"
   },
   "engines": {
