@@ -1,0 +1,30 @@
+{
+  "name": "vk-shop-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "VK Shop — Multi-Vendor E-Commerce Marketplace Platform (NestJS, PostgreSQL, Redis, Next.js, Flutter, Cloudflare R2)",
+  "workspaces": [
+    "packages/*",
+    "apps/api",
+    "apps/web",
+    "apps/admin"
+  ],
+  "scripts": {
+    "build:packages": "npm run build --workspace=packages/types && npm run build --workspace=packages/config && npm run build --workspace=packages/shared",
+    "build:api": "npm run build --workspace=apps/api",
+    "build:web": "npm run build --workspace=apps/web",
+    "build:admin": "npm run build --workspace=apps/admin",
+    "build": "npm run build:packages && npm run build:api && npm run build:web && npm run build:admin",
+    "test:api": "npm test --workspace=apps/api",
+    "test:shared": "npm test --workspace=packages/shared",
+    "test": "npm run test:shared && npm run test:api",
+    "dev:api": "npm run dev --workspace=apps/api",
+    "dev:web": "npm run dev --workspace=apps/web",
+    "dev:admin": "npm run dev --workspace=apps/admin",
+    "lint": "npm run lint --workspace=apps/api && npm run lint --workspace=apps/web && npm run lint --workspace=apps/admin"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  }
+}

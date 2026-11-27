@@ -1,0 +1,16 @@
+{
+  "name": "VK Shop — Multi-Vendor Marketplace",
+  "short_name": "VK Shop",
+  "description": "Premium multi-vendor marketplace in English & Tamil",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0F172A",
+  "theme_color": "#0B63F6",
+  "icons": [
+    {
+      "src": "/logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}

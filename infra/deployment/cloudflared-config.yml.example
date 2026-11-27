@@ -1,0 +1,11 @@
+tunnel: REPLACE_WITH_TUNNEL_UUID
+credentials-file: C:\ProgramData\cloudflared\REPLACE_WITH_TUNNEL_UUID.json
+
+ingress:
+  - hostname: api.vkshop.yourdomain.com
+    service: http://127.0.0.1:4000
+  - hostname: vkshop.yourdomain.com
+    service: http://127.0.0.1:3000
+  - hostname: admin.vkshop.yourdomain.com
+    service: http://127.0.0.1:3001
+  - service: http_status:404

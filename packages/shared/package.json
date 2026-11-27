@@ -1,0 +1,17 @@
+{
+  "name": "@vkshop/shared",
+  "version": "1.0.0",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "node --test dist/__tests__/*.test.js"
+  },
+  "dependencies": {
+    "@vkshop/types": "*",
+    "@vkshop/config": "*"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2"
+  }
+}

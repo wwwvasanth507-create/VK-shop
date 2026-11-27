@@ -1,0 +1,28 @@
+name: vk_shop
+description: VK Shop — Multi-Vendor E-Commerce Marketplace Android Application
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.10.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.2.2
+  socket_io_client: ^3.0.2
+  flutter_secure_storage: ^9.2.2
+  shared_preferences: ^2.3.3
+  image_picker: ^1.1.2
+  firebase_core: ^3.8.1
+  firebase_messaging: ^15.1.6
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/logo.jpg

@@ -1,0 +1,42 @@
+name: VK Shop CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - run: npm ci
+      - run: npm run build:packages
+      - run: npx --workspace=apps/api prisma generate
+      - run: npm test
+      - run: npm run build
+      - name: Security Audit
+        run: npm audit --audit-level=high || true
+
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.47.8"
+          channel: "stable"
+      - working-directory: apps/mobile
+        run: |
+          flutter pub get
+          flutter test
+          flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vk-shop-release-apk
+          path: apps/mobile/build/app/outputs/flutter-apk/app-release.apk
